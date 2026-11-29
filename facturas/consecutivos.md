@@ -1,7 +1,7 @@
 # Memoria de facturas (consecutivos)
 
 Lista de todas las facturas electrónicas que han llegado al correo (bresmojce@gmail.com) desde abril de 2026, y si están en la app.
-**Última revisión del correo: 22/11/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
+**Última revisión del correo: 29/11/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
 
 Cómo revisar: en Gmail buscar `after:AAAA/MM/DD (filename:zip OR subject:factura OR subject:FE)`. El asunto trae `NIT;EMPRESA;NÚMERO;01;...`.
 Por cada factura: ver si el número ya está en `compras.numero_factura`, y que la suma de sus filas sea igual al total de la factura.
@@ -116,4 +116,5 @@ Regla de Brian (08/11/2026): si una compra anotada a mano tiene el mismo precio 
 ## Personales (no van en la app)
 Regla de Brian (22/11/2026): las facturas personales no van a la app, salvo que sean de algo comprado para la finca. Si un producto de una factura personal parece de la finca, preguntarle antes de cargarlo.
 Éxito, Alkosto/Ktronix (Colombiana de Comercio), Claro, Celsia, Celsia Internet, Seguros Mundial, Comfandi.
+Revisión del 29/11: no llegaron facturas nuevas (ni de la finca ni personales). Envíos Nequi Bre-B de la semana: Yony Cardona 15.300 (22/11) y 5.500 (23/11), Luis Sierra 8.800 (29/11); ninguno a Andrés, no se registran.
 Revisión del 22/11 (productos revisados): Alkosto X2734013833 (cafetera, 114.900), X2604012181 (molino de café y mouse, 259.800), nota crédito 30G749596 (devolución del mouse, 89.900), Z1744009680 (89.900, Alkosto Cali Norte); Claro E6124038073, Celsia CCTT19743147 y Celsia Internet CIFE3281322: todas personales, nada de la finca.
