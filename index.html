@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#3B6D11">
-<title>Finca El Retiro v13.2</title>
+<title>Finca El Retiro v13.3</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -790,6 +790,12 @@ function diasEntre(a, b){
 }
 function diasDesde(f){ return diasEntre(f); }                    // positivo = ya pasó
 function diasHasta(f){ return -diasEntre(f); }                   // positivo = falta
+/* Lote con la cosecha terminada: deja de contar días y no da avisos. Sus días quedan fijos de la siembra al cierre */
+function loteTerminado(l){ return _normTxt(l?.estado) === 'terminado'; }
+function diasLote(l){ return l?.fecha_siembra ? diasEntre(l.fecha_siembra, loteTerminado(l) && l.fecha_fin ? l.fecha_fin : null) : 0; }
+/* "terminamos la cosecha del tomate", "se acabó la cosecha", "cosecha terminada". No si trae cantidad cosechada ("acabamos de cosechar 300 kg") */
+const RX_FIN_COSECHA = { test: t => !/\d+\s*(kg|kilo|arroba|canastill|bulto|caja|libra|@)/.test(t) &&
+  (/\b(termin|finaliz)\w*\b.*\bcosech/.test(t) || /\b(se acabo|acabamos|acabaron|ya acabo)\b.*\bla cosecha\b/.test(t) || /\bcosecha\w*\s+(terminad|finalizad|acabad)/.test(t)) };
 /* Suma días a un día YYYY-MM-DD */
 function sumarDias(dia, n){ return fechaLocalISO(new Date(Date.parse(fechaDia(dia) + 'T12:00:00-05:00') + n*86400000)); }
 /* Hora actual (0-23) en la finca, aunque el teléfono tenga otra zona horaria */
@@ -1823,7 +1829,7 @@ function _lote(t){
   if (unicos.length === 1) return unicos[0];
   const porCultivo = lotes.filter(l => l.cultivo && new RegExp('\\b' + _rxEsc(_normTxt(l.cultivo).trim()) + '\\b').test(t));
   if (porCultivo.length === 1) return porCultivo[0];
-  const activos = porCultivo.filter(l => !/planificacion|descanso/.test(_normTxt(l.estado)));
+  const activos = porCultivo.filter(l => !/planificacion|descanso|terminado/.test(_normTxt(l.estado)));
   return activos.length === 1 ? activos[0] : null;
 }
 /* Trabajador de la lista de usuarios mencionado en el texto */
@@ -2026,7 +2032,7 @@ const RX_CANT_VENTA = '(canastillas?|canastas?|bultos?|medios?(?:\\s+bultos?)?|c
 const RX_COMPRA = /\b(compr\w*|entr(o|aron)|lleg(o|aron)|trajeron|traje|repus\w*|reponer|ingres(o|aron)|recibi\w*)\b/;
 const RX_SALIDA = /\b(use|uso|usamos|usaron|sali(o|eron)|saque|saco|sacamos|sacaron|gaste|gasto|gastamos|gastaron|eche|echo|echamos|echaron|aplic\w*|consum\w*)\b/;
 const RX_LABOR  = /\b(roci|deshierb|encal|descogoll|trasplant|plantamos|sembramos|cortamos|limpiamos|desmalez|guadan|hoyamos|ahoy|aporc|tutore|entutor|colgamos|despunt|amarramos|podamos|fumig|asperj|aplic|pode|podo|podamos|podaron|regu|regamos|regaron|riego|abon|fertiliz|sembr|trasplant|desyerb|limpi|guada|desbro|deshoj|cosech|recog|tutor|amarr|plate|fumigu|cerc|arregl|repar|desmalez|rocer|rozamos|deschup|ralee|ralea)\w*/;
-const ESTADOS_LOTE = { planificacion:'planificación', siembra:'siembra', sembrado:'siembra', vegetativo:'vegetativo', crecimiento:'vegetativo', produccion:'producción', produciendo:'producción', cosecha:'cosecha', cosechando:'cosecha', descanso:'descanso', descansando:'descanso' };
+const ESTADOS_LOTE = { planificacion:'planificación', siembra:'siembra', sembrado:'siembra', vegetativo:'vegetativo', crecimiento:'vegetativo', produccion:'producción', produciendo:'producción', cosecha:'cosecha', cosechando:'cosecha', descanso:'descanso', descansando:'descanso', terminado:'terminado', terminada:'terminado', finalizado:'terminado', cerrado:'terminado' };
 
 function interpretarLocal(dominio, texto){
   const t = _txt(texto);                              // mismo largo que el texto original (para _quitar)
@@ -2144,6 +2150,10 @@ function interpretarLocal(dominio, texto){
         const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
         return { accion:'crear_lote', codigo, cultivo: cap(mc?.[1] || ''), variedad: cap(mc?.[2] || ''), resumen: 'Lote nuevo', _seguro: !!(codigo && mc) };
       }
+      if (RX_FIN_COSECHA.test(t)){
+        const lote = _lote(t);
+        return { accion:'estado_lote', lote_codigo: lote?.codigo || '', estado:'terminado', resumen: `Cosecha terminada${lote ? ' en ' + lote.codigo : ''}`, _seguro: !!lote };
+      }
       const est = t.match(new RegExp('\\b(' + Object.keys(ESTADOS_LOTE).join('|') + ')\\b'));
       if (est){
         const lote = _lote(t);
@@ -2163,6 +2173,7 @@ function dominioDeTexto(texto){
   if (/\bflete|\bacarreo/.test(t) && _plata(t)) return 'dinero';
   if (/\b(recuerd\w*|program\w*|agend\w*|hay que|tengo que|tenemos que|toca|tarea)\b/.test(t)) return 'tareas';
   if (/\b(crea\w*|nuevo|nueva|agreg\w*)\b.*\blote\b/.test(t) || (/\blote\b/.test(t) && new RegExp('\\b(' + Object.keys(ESTADOS_LOTE).join('|') + ')\\b').test(t) && /\b(pasa|paso|esta|entro|quedo|cambia|cambiar|ponlo|pon)\b/.test(t))) return 'cultivos';
+  if (RX_FIN_COSECHA.test(t) && _lote(t)) return 'cultivos';
   if (/\b(ya )?(termine|terminamos|complete|completamos|acabe|acabamos)\b/.test(t) && _tareaPendiente(t)) return 'tareas';
   if (/\b(vend\w*|venta|me pagaron|nos pagaron|cobr\w*)\b/.test(t)) return 'dinero';
   if (/\b(sacamos|sacaron|salieron|cogimos|cogieron|recogimos|cosechamos)\b/.test(t) && /\b(canastillas?|canastas?|bultos?|medios?|cajas?|kilos?|kg)\b/.test(t) && !_producto(t)) return 'bitacora';
@@ -2361,7 +2372,7 @@ const FUENTES_INF = {
     cols:[['lote','Lote'],['cultivo','Cultivo'],['estado','Estado'],['siembra','Siembra'],['sembrado','Sembrado'],['kgTxt','Cosechado'],['rend','Rendimiento'],['valor','Costo'],['costoKg','Costo/kg']],
     filas:() => (S.cache.lotes||[]).map(l => { const kg = (S.cache.cosechas||[]).filter(c => c.lote_id === l.id).reduce((a,c) => a + _num(c.volumen_kg), 0);
       return { dia:'', orden:0, lote_id:l.id, texto:_normTxt([l.codigo, l.cultivo, l.variedad, l.estado].join(' ')), lote:l.codigo, cultivo:[l.cultivo, l.variedad].filter(Boolean).join(' '), estado:l.estado || '',
-        siembra:l.fecha_siembra ? `${_fechaCorta(l.fecha_siembra)} (${diasDesde(l.fecha_siembra)} d)` : '—', kg, kgTxt: kg ? `${kg.toLocaleString('es-CO')} kg` : '—', valor:costoLote(l.id),
+        siembra:l.fecha_siembra ? `${_fechaCorta(l.fecha_siembra)} (${diasLote(l)} d${loteTerminado(l) ? ', terminado' : ''})` : '—', kg, kgTxt: kg ? `${kg.toLocaleString('es-CO')} kg` : '—', valor:costoLote(l.id),
         costoKg: kg && costoLote(l.id) ? fmtMoney(costoLote(l.id) / kg) : '—',
         sembrado: l.siembra_cantidad ? _plural(parseFloat(l.siembra_cantidad), l.siembra_unidad || perfilCultivo(l).siembra) : '—',
         rend: (l.siembra_cantidad && kg) ? rendimientoLote(l).resumen : '—' }; }),
@@ -2829,7 +2840,7 @@ function pensar(texto, dominio){
 /* IA pequeña para consejos: una sola llamada, sin herramientas y con poco contexto */
 async function consejoIA(pregunta, media){
   if (!iaDisponible()) return S.isOnline ? '⏳ La IA está sin cuota por ahora. Intenta más tarde.' : '📵 Sin internet no puedo preguntarle a la IA.';
-  const lotes = (S.cache.lotes||[]).map(l => `${l.codigo} (${[l.cultivo, l.variedad].filter(Boolean).join(' ')}, ${l.estado}${l.fecha_siembra ? ', ' + diasDesde(l.fecha_siembra) + ' días de sembrado' : ''})`).join('; ');
+  const lotes = (S.cache.lotes||[]).map(l => `${l.codigo} (${[l.cultivo, l.variedad].filter(Boolean).join(' ')}, ${l.estado}${l.fecha_siembra ? ', ' + diasLote(l) + (loteTerminado(l) ? ' días que duró el cultivo, cosecha terminada' + (l.fecha_fin ? ' el ' + l.fecha_fin : '') : ' días de sembrado') : ''})`).join('; ');
   const bodega = (S.cache.inventory||[]).filter(i => (parseFloat(i.cantidad_actual)||0) > 0).map(i => i.descripcion).slice(0, 80).join(', ');
   const sys = `Eres asesor agronómico de la finca El Retiro (Pradera, Valle del Cauca, Colombia). Hoy es ${fechaLarga()}. Responde en español sencillo, práctico y corto (máximo 160 palabras), sin markdown.
 Lotes: ${lotes || 'ninguno'}. Productos en bodega: ${bodega || 'ninguno'}.${Weather.contextForAgent()}
@@ -2976,7 +2987,7 @@ function camposDe(prop){
       {k:'lote_codigo',label:'Lote',type:'select',v:prop.lote_codigo||'',options:lotesOpts},{k:'observaciones',label:'Observaciones',type:'text',v:prop.observaciones||''},{k:'fecha',label:'Fecha',type:'date',v:prop.fecha||hoyISO()}];
     }
     case 'crear_lote': return [{k:'codigo',label:'Código',type:'text',v:prop.codigo||''},{k:'cultivo',label:'Cultivo',type:'text',v:prop.cultivo||''},{k:'variedad',label:'Variedad',type:'text',v:prop.variedad||''}];
-    case 'estado_lote': return [{k:'lote_codigo',label:'Lote',type:'select',v:prop.lote_codigo||'',options:lotesOpts},{k:'estado',label:'Estado',type:'select',v:prop.estado||'',options:['planificación','siembra','vegetativo','producción','cosecha','descanso'].map(e=>({value:e,label:e}))}];
+    case 'estado_lote': return [{k:'lote_codigo',label:'Lote',type:'select',v:prop.lote_codigo||'',options:lotesOpts},{k:'estado',label:'Estado',type:'select',v:prop.estado||'',options:['planificación','siembra','vegetativo','producción','cosecha','terminado','descanso'].map(e=>({value:e,label:e}))}];
     default: return [];
   }
 }
@@ -3074,7 +3085,7 @@ async function ejecutarAccion(v){
       return `🧺 Cosecha en ${lote.codigo}: ${hechos.join(' + ')} = ${kgTot.toLocaleString('es-CO')} kg${valTot?' · '+fmtMoney(valTot):''}`; }
     case 'completar_tarea':{ const tk=_norm(v.titulo); const t=(S.cache.tasks||[]).find(x=>x.estado==='pendiente'&&_norm(x.titulo).includes(tk)); if(!t) return '⚠️ No encontré esa tarea'; await HANDLERS.complete_task(t.id); return '✅ Tarea completada'; }
     case 'crear_lote':{ const r=await HANDLERS.create_lote({codigo:v.codigo,cultivo:v.cultivo,variedad:v.variedad||null}); return r.success?'🌱 Lote creado':('⚠️ '+r.msg); }
-    case 'estado_lote':{ const lote=resolverLote(v.lote_codigo); if(!lote) return '⚠️ No encontré el lote'; const r=await HANDLERS.edit_lote(lote.id,{estado:v.estado}); return r.success?`🌱 ${lote.codigo} → ${v.estado}`:('⚠️ '+r.msg); }
+    case 'estado_lote':{ const lote=resolverLote(v.lote_codigo); if(!lote) return '⚠️ No encontré el lote'; const r=await HANDLERS.edit_lote(lote.id,{estado:v.estado, fecha_fin: v.estado==='terminado' ? (lote.fecha_fin||fechaLocalISO()) : null}); return r.success?(v.estado==='terminado'?`✅ ${lote.codigo}: cosecha terminada. Ya no cuenta días ni da avisos`:`🌱 ${lote.codigo} → ${v.estado}`):('⚠️ '+r.msg); }
     default: return '';
   }
 }
@@ -3679,7 +3690,7 @@ function buildProactivePanel(){
 
   // Lotes con ciclo por vencer (< 7 días)
   S.cache.lotes.forEach(l => {
-    if (!l.fecha_siembra || !l.ciclo_dias) return;
+    if (!l.fecha_siembra || !l.ciclo_dias || loteTerminado(l)) return;
     const diasTrans = diasDesde(l.fecha_siembra);
     const diasRest = l.ciclo_dias - diasTrans;
     if (diasRest >= 0 && diasRest <= 7) items.push({ cls:'warn', icon:'ti-plant', text:`Lote ${l.codigo} (${l.cultivo}) en ${diasRest === 0 ? 'cosecha HOY' : diasRest+' días para cosecha'}` });
@@ -4015,7 +4026,14 @@ function renderCultivos(){
     const l = S.activeLote, tareas = S.cache.tasks.filter(t => t.lote?.codigo === l.codigo), pend = tareas.filter(t => t.estado === 'pendiente'), bit = S.cache.activities.filter(a => a.lote?.codigo === l.codigo);
     // Ciclo info
     let cicloHtml = '';
-    if (l.fecha_siembra && l.ciclo_dias){
+    if (loteTerminado(l)){
+      cicloHtml = `<div class="card" style="margin-bottom:10px;border-left:3px solid var(--gm)">
+        <div style="font-size:11px;font-weight:700;color:var(--g);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px"><i class="ti ti-circle-check"></i> Cosecha terminada</div>
+        <div style="font-size:12.5px;color:var(--tx)">${l.fecha_fin ? `Terminó el <b>${fmtFecha(l.fecha_fin)}</b>` : 'Terminada'}${l.fecha_siembra ? ` · siembra ${fmtFecha(l.fecha_siembra)} · el cultivo duró <b>${diasLote(l)} días</b>` : ''}.</div>
+        <div class="text-tiny" style="margin-top:4px">La app ya no cuenta días ni da avisos de este lote. Sus gastos, labores y cosechas quedan guardados.</div>
+        <div class="row gap6 mt8" style="justify-content:flex-end"><button class="btn btn-sm btn-soft" onclick="flowReabrirLote('${l.id}')"><i class="ti ti-refresh"></i> Reabrir lote</button></div>
+      </div>`;
+    } else if (l.fecha_siembra && l.ciclo_dias){
       const diasTrans = diasDesde(l.fecha_siembra);
       const pct = Math.min(100, Math.round((diasTrans / l.ciclo_dias) * 100));
       const diasRest = Math.max(0, l.ciclo_dias - diasTrans);
@@ -4063,7 +4081,7 @@ function renderCultivos(){
           { resumen: `${jornL.length} · ${fmtMoney(totJorn)}` });
         return h;
       })()}
-      <div class="row gap6 mt12" style="flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-sm btn-blue" onclick="flowMapaLote('${l.id}','${l.codigo}')"><i class="ti ti-map-pin"></i> Mapa</button><button class="btn btn-sm btn-yellow" id="btn-new-task"><i class="ti ti-plus"></i> Tarea</button><button class="btn btn-sm btn-soft" id="btn-new-apunte"><i class="ti ti-edit"></i> Labor</button><button class="btn btn-sm btn-brown" onclick="flowNuevoJornal('${l.id}')" style="background:var(--p-brown);color:#7A4A08;border-color:#E8C99A"><i class="ti ti-user"></i> Jornal</button></div>
+      <div class="row gap6 mt12" style="flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-sm btn-blue" onclick="flowMapaLote('${l.id}','${l.codigo}')"><i class="ti ti-map-pin"></i> Mapa</button><button class="btn btn-sm btn-yellow" id="btn-new-task"><i class="ti ti-plus"></i> Tarea</button><button class="btn btn-sm btn-soft" id="btn-new-apunte"><i class="ti ti-edit"></i> Labor</button><button class="btn btn-sm btn-brown" onclick="flowNuevoJornal('${l.id}')" style="background:var(--p-brown);color:#7A4A08;border-color:#E8C99A"><i class="ti ti-user"></i> Jornal</button>${loteTerminado(l) ? '' : `<button class="btn btn-sm btn-primary" onclick="flowTerminarCosecha('${l.id}')"><i class="ti ti-circle-check"></i> Terminar cosecha</button>`}</div>
       ${plegable('lote-pendientes', `<i class="ti ti-clock"></i> Pendientes`, `<div class="card">${pend.length ? pend.map(t => {
         const tit = escA(t.titulo||'');
         return `<div class="task-row" id="task-row-${t.id}"><div class="task-check" data-complete-task="${t.id}"><i class="ti ti-check"></i></div><div class="task-row-body"><div class="task-row-title">${esc(t.titulo)}</div><div class="task-row-meta"><span><i class="ti ti-calendar"></i> ${t.fecha_limite ? fmtFecha(t.fecha_limite) : 'Sin fecha'}</span></div></div><div class="row gap6" style="flex-shrink:0"><button class="btn btn-sm btn-ghost" onclick="flowEditTask('${t.id}')" style="padding:4px;border:none"><i class="ti ti-edit"></i></button><button class="btn btn-sm btn-ghost" onclick="flowDeleteTask('${t.id}','${tit}')" style="color:var(--tx3);padding:4px;border:none"><i class="ti ti-trash"></i></button></div></div>`;
@@ -4139,9 +4157,11 @@ function renderCultivos(){
   // Lista de lotes con progreso de ciclo
   return `<div class="panel">
     <div class="panel-h"><div class="panel-title">Lotes</div><div class="row gap6"><button class="btn btn-sm btn-soft" onclick="flowGestionCiclos()"><i class="ti ti-plant-2"></i> Ciclos</button><button class="btn btn-sm btn-primary" id="btn-new-lote"><i class="ti ti-plus"></i> Crear</button></div></div>
-    ${S.cache.lotes.length ? '<div class="lotes-grid">' + S.cache.lotes.map(l => {
+    ${S.cache.lotes.length ? '<div class="lotes-grid">' + [...S.cache.lotes].sort((a, b) => loteTerminado(a) - loteTerminado(b)).map(l => {
       let cicloMini = '';
-      if (l.fecha_siembra && l.ciclo_dias){
+      if (loteTerminado(l)){
+        cicloMini = `<div class="text-tiny" style="margin-top:4px"><i class="ti ti-circle-check"></i> Cosecha terminada${l.fecha_fin ? ' el ' + fmtFecha(l.fecha_fin) : ''}${l.fecha_siembra ? ` · duró ${diasLote(l)} días` : ''}</div>`;
+      } else if (l.fecha_siembra && l.ciclo_dias){
         const diasTrans = diasDesde(l.fecha_siembra);
         const pct = Math.min(100, Math.round((diasTrans / l.ciclo_dias)*100));
         const diasRest = Math.max(0, l.ciclo_dias - diasTrans);
@@ -4150,12 +4170,12 @@ function renderCultivos(){
         const diasTrans = diasDesde(l.fecha_siembra);
         cicloMini = `<div class="text-tiny" style="margin-top:4px"><i class="ti ti-calendar"></i> Siembra: ${fmtFecha(l.fecha_siembra)} · ${diasTrans} días</div>`;
       }
-      return `<div class="card lote-card" data-lote="${l.codigo}">
+      return `<div class="card lote-card" data-lote="${l.codigo}"${loteTerminado(l) ? ' style="opacity:.75"' : ''}>
         <div class="lote-card-row">
           <div class="icon-pill ip-green"><i class="ti ti-plant"></i></div>
           <div class="lote-card-body">
             <div class="lote-card-title">${esc(l.codigo)} · ${esc(l.cultivo)}</div>
-            <div class="lote-card-sub">${l.variedad?esc(l.variedad)+' · ':''}<span class="badge bg-yellow">${esc(l.estado)}</span></div>
+            <div class="lote-card-sub">${l.variedad?esc(l.variedad)+' · ':''}<span class="badge ${loteTerminado(l) ? 'bg-green' : 'bg-yellow'}">${esc(l.estado)}</span></div>
             ${cicloMini}
           </div>
           <div class="row gap6" style="flex-shrink:0" onclick="event.stopPropagation()">
@@ -5265,7 +5285,7 @@ window.flowEditTask = async function(id){
 
 window.flowEditLote = async function(id){
   const lote = S.cache.lotes.find(l => l.id == id); if (!lote) return;
-  const estadoOpts = ['planificación','siembra','vegetativo','producción','cosecha','descanso'].map(e => ({ value:e, label:e }));
+  const estadoOpts = ['planificación','siembra','vegetativo','producción','cosecha','terminado','descanso'].map(e => ({ value:e, label:e }));
   const ambienteOpts = [{ value:'abierto', label:'Abierto' }, { value:'cubierto', label:'Cubierto (invernadero)' }];
   const cicloOpts = [{ value:'', label:'Sin ciclo definido' }, ...S.cache.ciclos.map(c => ({ value:String(c.duracion_dias), label:`${c.cultivo}${c.variedad?' ('+c.variedad+')':''} — ${c.duracion_dias} días` }))];
   const r = await M.form({
@@ -5284,9 +5304,32 @@ window.flowEditLote = async function(id){
   });
   if (!r) return;
   const resp = await HANDLERS.edit_lote(id, { codigo:r.codigo, cultivo:r.cultivo, variedad:r.variedad||null, fecha_siembra:r.fecha_siembra||null, ciclo_dias:r.ciclo_dias?parseInt(r.ciclo_dias):null, estado:r.estado, ambiente:r.ambiente,
+    fecha_fin: r.estado === 'terminado' ? (lote.fecha_fin || fechaLocalISO()) : null,
     siembra_cantidad: parseFloat(r.siembra_cantidad) || null, siembra_unidad: r.siembra_unidad || null });
   if (resp.success && S.activeLote?.id == id) S.activeLote = S.cache.lotes.find(x => x.id == id) || S.activeLote;
   toast(resp.success ? '✅ Lote actualizado' : resp.msg); if (resp.success) render();
+};
+
+/* Cosecha terminada: el lote deja de contar días y de dar avisos (fumigación, ciclo). Se puede reabrir */
+window.flowTerminarCosecha = async function(id){
+  const lote = S.cache.lotes.find(l => l.id == id); if (!lote) return;
+  const r = await M.form({
+    title:`Terminar cosecha · ${esc(lote.codigo)}`, okText:'Terminar cosecha',
+    fields:[{ name:'fecha_fin', label:'¿Qué día terminó la cosecha?', type:'date', required:true, initial: fechaLocalISO() }]
+  });
+  if (!r) return;
+  if (lote.fecha_siembra && r.fecha_fin < fechaDia(lote.fecha_siembra)) return toast('⚠️ La fecha de cierre no puede ser antes de la siembra');
+  const resp = await HANDLERS.edit_lote(id, { estado:'terminado', fecha_fin: r.fecha_fin });
+  if (resp.success && S.activeLote?.id == id) S.activeLote = S.cache.lotes.find(x => x.id == id) || S.activeLote;
+  toast(resp.success ? '✅ Cosecha terminada. El lote ya no cuenta días ni da avisos' : resp.msg); if (resp.success) render();
+};
+window.flowReabrirLote = async function(id){
+  const lote = S.cache.lotes.find(l => l.id == id); if (!lote) return;
+  const ok = await M.confirm({ title:'Reabrir lote', body:`El lote "${esc(lote.codigo)}" vuelve a producción y la app vuelve a contar sus días y a dar avisos. ¿Seguro?`, okText:'Sí, reabrir', cancelText:'Cancelar' });
+  if (!ok) return;
+  const resp = await HANDLERS.edit_lote(id, { estado:'producción', fecha_fin:null });
+  if (resp.success && S.activeLote?.id == id) S.activeLote = S.cache.lotes.find(x => x.id == id) || S.activeLote;
+  toast(resp.success ? '🌱 Lote reabierto' : resp.msg); if (resp.success) render();
 };
 
 window.flowDeleteLote = async function(id, codigo){

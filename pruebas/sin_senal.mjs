@@ -12,7 +12,8 @@ const DATOS = {
   compras: [{ id:'c1', fecha_compra:'2026-11-01', concepto:'Abono', categoria:'Nutrición', valor_total:100000, origen:'manual', numero_factura:'FE-1', proveedor:'X' },
             { id:'c2', fecha_compra:'2026-11-01', concepto:'Flete', categoria:'Por verificar', valor_total:50000, origen:'manual', numero_factura:'FE-1', proveedor:'X' }],
   inventario: [{ id:'i1', descripcion:'Trionex', categoria:'Agroquímicos', cantidad_actual:1000, total_ingresado:1000, precio_total:52000, costo_unitario:52, unidad_medida:'CC' }],
-  jornales: [], soportes: [], proyectos: []
+  jornales: [], soportes: [], proyectos: [],
+  lotes: [{ id:'l1', codigo:'Tomate 1', cultivo:'Tomate', estado:'producción', fecha_siembra:'2026-06-10', ciclo_dias:120, activo:true }]
 };
 /* Base de datos de mentira: modo 'ok', 'red' (sin señal) o 'rechazo' (el servidor dice que no) */
 const MOCK = `(function(){window.__ops=[];window.__modo='ok';const D=${JSON.stringify(DATOS)};
@@ -73,6 +74,16 @@ igual('numPlata', await p.evaluate(() => [numPlata('1234.56'), numPlata('1.500')
 const [pop] = await Promise.all([p.waitForEvent('popup'), p.evaluate(() => informeFinca())]);
 await pop.waitForLoadState();
 igual('informe abre', (await pop.evaluate(() => document.querySelector('h1')?.innerText || '')).startsWith('Gastos de la finca'), true);
+
+// 8. Cosecha terminada: el lote deja de contar días y de dar avisos; se puede reabrir
+igual('lote activo da avisos', await p.evaluate(() => /Tomate 1/.test(buildProactivePanel())), true);
+await p.evaluate(async () => { M.form = async () => ({ fecha_fin:'2026-11-20' }); await flowTerminarCosecha('l1'); });
+igual('cosecha terminada', await p.evaluate(() => { const l = S.cache.lotes[0]; return [l.estado, l.fecha_fin, diasLote(l)]; }), ['terminado', '2026-11-20', 163]);
+igual('sin avisos del lote terminado', await p.evaluate(() => /Tomate 1/.test(buildProactivePanel())), false);
+igual('lista dice cosecha terminada', await p.evaluate(() => { S.tab = 'cultivos'; S.activeLote = null; return /Cosecha terminada el/.test(renderCultivos()); }), true);
+igual('texto "terminamos la cosecha"', await p.evaluate(() => [RX_FIN_COSECHA.test('ya terminamos la cosecha del tomate'), RX_FIN_COSECHA.test('acabamos de cosechar 300 kg')]), [true, false]);
+await p.evaluate(async () => { M.confirm = async () => true; await flowReabrirLote('l1'); });
+igual('reabrir lote', await p.evaluate(() => [S.cache.lotes[0].estado, S.cache.lotes[0].fecha_fin, /Tomate 1/.test(buildProactivePanel())]), ['producción', null, true]);
 
 igual('sin errores en la página', errores, []);
 await b.close();
