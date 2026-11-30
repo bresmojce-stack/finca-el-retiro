@@ -7,7 +7,7 @@ Se habla siempre en español, claro y sin tecnicismos.
 
 ## Proyecto
 - `index.html`: toda la app (JS sin frameworks). `sw.js`: modo sin conexión.
-- En cada cambio de la app subir `CACHE_VERSION` en `sw.js` y la versión del `<title>` de `index.html` (hoy v13.3).
+- En cada cambio de la app subir `CACHE_VERSION` en `sw.js` y la versión del `<title>` de `index.html` (hoy v13.4).
 - Publicar: trabajar en la rama asignada, push, crear PR y hacer merge a `main` con el MCP de GitHub. Netlify publica `main` en https://finca-el-retiro.netlify.app
 - `informes/`: informe del préstamo en PDF (ver abajo). `informes/salida/` no se sube (está en `.gitignore`).
 
@@ -21,7 +21,7 @@ Se habla siempre en español, claro y sin tecnicismos.
 - Prueba de la sincronización: `node pruebas/sin_senal.mjs` (simula la base de datos; debe terminar en "TODO BIEN"). Correrla antes de publicar si se toca la sincronización o la bodega.
 
 ## Lotes
-- «Terminar cosecha» (desde v13.3): estado `terminado` y `lotes.fecha_fin` (día del cierre). Un lote terminado no cuenta días ni da avisos (ciclo, fumigación); sus días quedan fijos de la siembra al cierre (`diasLote`). Se puede reabrir (vuelve a producción y borra `fecha_fin`). También por texto: «terminamos la cosecha del tomate» (no si trae cantidad cosechada).
+- «Terminar lote» (desde v13.4; v13.3 era solo cosecha): estado `terminado`, `lotes.fecha_fin` (día del cierre), `fin_motivo` (`cosecha` | `danado` = se dañó o se perdió | `otro`) y `fin_nota` (qué pasó; obligatoria si no es cosecha). Un lote terminado no cuenta días ni da avisos (ciclo, fumigación); sus días quedan fijos de la siembra al cierre (`diasLote`) y muestra el motivo. Se puede cambiar el motivo o reabrir (vuelve a producción y borra los campos de cierre). Por texto: «terminamos la cosecha del tomate» o «se nos dañó el frijol» (no si trae cantidad cosechada ni si habla de equipos).
 
 ## Base de datos (Supabase)
 - Proyecto `sueramxzbibijuaamzbi`, URL `https://sueramxzbibijuaamzbi.supabase.co`, llave publicable `sb_publishable_z94UVtLm_UN4rJUuGMGS4w_FwTc79Fc`.
