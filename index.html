@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#3B6D11">
-<title>Finca El Retiro v13.4</title>
+<title>Finca El Retiro v13.5</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -48,6 +48,8 @@ html,body{height:100%;background:var(--bg);font-family:var(--f);overscroll-behav
 .ulist{width:100%;display:flex;flex-direction:column;gap:10px;max-width:340px}
 .uitem{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;font-weight:600;font-family:var(--f);font-size:15px;transition:transform .15s, box-shadow .15s, border-color .15s;color:var(--tx);text-align:left}
 .uitem:active{transform:scale(.97);opacity:.85}
+.uinstall{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:6px;padding:13px 16px;background:transparent;border:1.5px dashed var(--gb);border-radius:var(--r);color:var(--g);font-family:var(--f);font-weight:600;font-size:14.5px;cursor:pointer}
+.uinstall:active{transform:scale(.97);opacity:.85}
 .uitem:hover{border-color:var(--gb);box-shadow:var(--sh-sm)}
 .uitem-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gm),var(--g));color:#fff;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 0 -2px 4px rgba(0,0,0,.12)}
 .uitem-chev{margin-left:auto;color:var(--tx3);font-size:18px}
@@ -6469,7 +6471,8 @@ window.dictarSeccion = function(dominio){
 function render(){
   const app = document.getElementById('app');
   if (S.screen === 'login'){
-    app.innerHTML = `<div class="login"><div class="login-logo"><i class="ti ti-plant-2"></i></div><h1 class="login-h">Finca El Retiro</h1><div class="login-sub">Tu mano derecha en el campo</div><div class="ulist">${S.users.length ? S.users.map(u => `<button class="uitem" data-login="${u.id}"><div class="uitem-av">${initial(u.display)}</div><div style="flex:1"><div${u.color?` style="color:${u.color}"`:''}>${u.display}</div>${u.fullName?`<div class="text-tiny" style="font-weight:400;margin-top:1px">${u.fullName}</div>`:''}</div><i class="ti ti-chevron-right uitem-chev"></i></button>`).join('') : (S.sinUsuarios ? '<div class="text-small" style="text-align:center;padding:16px">Sin señal. La primera vez se necesita internet para traer los usuarios; después la app abre sin señal.</div>' : '<div class="text-small" style="text-align:center;padding:16px">Cargando usuarios...</div>')}</div></div>`;
+    app.innerHTML = `<div class="login"><div class="login-logo"><i class="ti ti-plant-2"></i></div><h1 class="login-h">Finca El Retiro</h1><div class="login-sub">Tu mano derecha en el campo</div><div class="ulist">${S.users.length ? S.users.map(u => `<button class="uitem" data-login="${u.id}"><div class="uitem-av">${initial(u.display)}</div><div style="flex:1"><div${u.color?` style="color:${u.color}"`:''}>${u.display}</div>${u.fullName?`<div class="text-tiny" style="font-weight:400;margin-top:1px">${u.fullName}</div>`:''}</div><i class="ti ti-chevron-right uitem-chev"></i></button>`).join('') : (S.sinUsuarios ? '<div class="text-small" style="text-align:center;padding:16px">Sin señal. La primera vez se necesita internet para traer los usuarios; después la app abre sin señal.</div>' : '<div class="text-small" style="text-align:center;padding:16px">Cargando usuarios...</div>')}<div id="login-install"></div></div></div>`;
+    pintarInstalar();
     document.querySelectorAll('[data-login]').forEach(el => el.addEventListener('click', () => doLogin(S.users.find(u => u.id === el.dataset.login))));
     return;
   }
@@ -6553,17 +6556,30 @@ function showUpdateBanner(worker){
    INSTALAR COMO APP (PWA)
    ═══════════════════════════════════════════════════════════════ */
 let _deferredInstall = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); _deferredInstall = e; });
-window.addEventListener('appinstalled', () => { _deferredInstall = null; toast('✅ App instalada'); });
+/* "Instalada" se recuerda en el teléfono: se marca al instalar o al abrir la app instalada. Chrome solo avisa
+   (beforeinstallprompt) cuando NO está instalada, así que ese aviso borra la marca (por si la desinstalaron). */
+const INST_KEY = 'finca_app_instalada';
+function _marcaInstalada(v){ try{ v ? localStorage.setItem(INST_KEY, '1') : localStorage.removeItem(INST_KEY); }catch(e){} }
+function _hayMarcaInstalada(){ try{ return localStorage.getItem(INST_KEY) === '1'; }catch(e){ return false; } }
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); _deferredInstall = e; _marcaInstalada(false); pintarInstalar(); });
+window.addEventListener('appinstalled', () => { _deferredInstall = null; _marcaInstalada(true); pintarInstalar(); toast('✅ App instalada'); });
 function appYaInstalada(){
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+/* Botón «Instalar la app» al final de la lista de usuarios; desaparece cuando la app ya está instalada */
+function pintarInstalar(){
+  const el = document.getElementById('login-install'); if (!el) return;
+  if (appYaInstalada()) _marcaInstalada(true);
+  const oculto = appYaInstalada() || (_hayMarcaInstalada() && !_deferredInstall);
+  el.innerHTML = oculto ? '' : '<button class="uinstall" id="btn-login-install"><i class="ti ti-device-mobile-down"></i> Instalar la app en este celular</button>';
+  const b = document.getElementById('btn-login-install'); if (b) b.onclick = () => flowInstalar();
 }
 window.flowInstalar = async function(){
   if (appYaInstalada()){ toast('Ya estás usando la app instalada'); return; }
   if (_deferredInstall){
     _deferredInstall.prompt();
-    try{ await _deferredInstall.userChoice; }catch(e){}
-    _deferredInstall = null;
+    try{ const r = await _deferredInstall.userChoice; if (r && r.outcome === 'accepted') _marcaInstalada(true); }catch(e){}
+    _deferredInstall = null; pintarInstalar();
     return;
   }
   // iPhone/iPad (Safari no soporta instalación automática)
