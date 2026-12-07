@@ -39,6 +39,14 @@ async function abrir(){
   await p.goto('http://finca.prueba/index.html'); await p.waitForTimeout(600); return p;
 }
 let p = await abrir();
+// 0. Botón «Instalar la app» al final de la lista de usuarios: se ve mientras no esté instalada y desaparece al instalarla
+const hayBoton = () => p.evaluate(() => !!document.getElementById('btn-login-install'));
+igual('instalar: se ve en el login', await hayBoton(), true);
+igual('instalar: va después del último usuario', await p.evaluate(() => document.querySelector('.ulist').lastElementChild.id === 'login-install' && document.querySelector('.ulist').children.length > 1), true);
+await p.evaluate(() => window.dispatchEvent(new Event('appinstalled'))); 
+igual('instalar: desaparece al instalar', await hayBoton(), false);
+await p.evaluate(() => { const e = new Event('beforeinstallprompt'); e.prompt = () => {}; e.userChoice = Promise.resolve({ outcome:'dismissed' }); window.dispatchEvent(e); });
+igual('instalar: vuelve si la desinstalaron', await hayBoton(), true);
 await p.click('[data-login]'); await p.waitForTimeout(1200);
 igual('carga inicial', await p.evaluate(() => S.cache.compras.length), 2);
 
