@@ -62,7 +62,7 @@ Estados: **OK** = en la app y el total cuadra · **Personal** = no es de la finc
 | E20849 | 04/11 | 25.000 | OK |
 | E20851 | 04/11 | 25.000 | OK |
 | J20198 | 04/12 | 126.300 | OK (cargada 06/12: hilo Kent 3.000 m ×2, 750 m ×3 y Exalt 100 cc, a bodega) |
-| J20276 | 07/12 | 133.000 | OK (cargada 08/12: 14 bandejas de germinación ×72, gasto de la finca, sin bodega) |
+| J20276 | 07/12 | 133.000 | OK (cargada 08/12: 14 bandejas de germinación ×72; a bodega como Equipos y Herramientas · Herramientas Manuales, porque se reutilizan) |
 
 **Último consecutivo: E20851 / J20276**
 
