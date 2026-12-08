@@ -1,7 +1,7 @@
 # Memoria de facturas (consecutivos)
 
 Lista de todas las facturas electrónicas que han llegado al correo (bresmojce@gmail.com) desde abril de 2026, y si están en la app.
-**Última revisión del correo: 06/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
+**Última revisión del correo: 08/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
 
 Cómo revisar: en Gmail buscar `after:AAAA/MM/DD (filename:zip OR subject:factura OR subject:FE)`. El asunto trae `NIT;EMPRESA;NÚMERO;01;...`.
 Por cada factura: ver si el número ya está en `compras.numero_factura`, y que la suma de sus filas sea igual al total de la factura.
@@ -62,8 +62,9 @@ Estados: **OK** = en la app y el total cuadra · **Personal** = no es de la finc
 | E20849 | 04/11 | 25.000 | OK |
 | E20851 | 04/11 | 25.000 | OK |
 | J20198 | 04/12 | 126.300 | OK (cargada 06/12: hilo Kent 3.000 m ×2, 750 m ×3 y Exalt 100 cc, a bodega) |
+| J20276 | 07/12 | 133.000 | OK (cargada 08/12: 14 bandejas de germinación ×72, gasto de la finca, sin bodega) |
 
-**Último consecutivo: E20851 / J20198**
+**Último consecutivo: E20851 / J20276**
 
 ## Cafioccidente (NIT 890305174) — PLE = Palmira, PRE = Pradera
 | Factura | Fecha | Total | Estado |
@@ -117,6 +118,7 @@ Regla de Brian (08/11/2026): si una compra anotada a mano tiene el mismo precio 
 ## Personales (no van en la app)
 Regla de Brian (22/11/2026): las facturas personales no van a la app, salvo que sean de algo comprado para la finca. Si un producto de una factura personal parece de la finca, preguntarle antes de cargarlo.
 Éxito, Alkosto/Ktronix (Colombiana de Comercio), Claro, Celsia, Celsia Internet, Seguros Mundial, Comfandi.
+Revisión del 08/12: Claro E6135765811 (personal); Netflix y Addi (personales, sin factura de la finca); sin otras facturas.
 Revisión del 06/12: ninguna factura personal; compras a cuotas por Addi (Pcmobile Colombia y Tykhe Joyas, personales); pago rechazado de Celsia Internet; envío Nequi a Yony Cardona 12.000 (06/12), no es a Andrés.
 Revisión del 29/11: no llegaron facturas nuevas (ni de la finca ni personales). Envíos Nequi Bre-B de la semana: Yony Cardona 15.300 (22/11) y 5.500 (23/11), Luis Sierra 8.800 (29/11); ninguno a Andrés, no se registran.
 Revisión del 22/11 (productos revisados): Alkosto X2734013833 (cafetera, 114.900), X2604012181 (molino de café y mouse, 259.800), nota crédito 30G749596 (devolución del mouse, 89.900), Z1744009680 (89.900, Alkosto Cali Norte); Claro E6124038073, Celsia CCTT19743147 y Celsia Internet CIFE3281322: todas personales, nada de la finca.
