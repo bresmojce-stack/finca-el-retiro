@@ -1,7 +1,7 @@
 # Memoria de facturas (consecutivos)
 
 Lista de todas las facturas electrónicas que han llegado al correo (bresmojce@gmail.com) desde abril de 2026, y si están en la app.
-**Última revisión del correo: 08/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
+**Última revisión del correo: 13/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
 
 Cómo revisar: en Gmail buscar `after:AAAA/MM/DD (filename:zip OR subject:factura OR subject:FE)`. El asunto trae `NIT;EMPRESA;NÚMERO;01;...`.
 Por cada factura: ver si el número ya está en `compras.numero_factura`, y que la suma de sus filas sea igual al total de la factura.
@@ -118,6 +118,7 @@ Regla de Brian (08/11/2026): si una compra anotada a mano tiene el mismo precio 
 ## Personales (no van en la app)
 Regla de Brian (22/11/2026): las facturas personales no van a la app, salvo que sean de algo comprado para la finca. Si un producto de una factura personal parece de la finca, preguntarle antes de cargarlo.
 Éxito, Alkosto/Ktronix (Colombiana de Comercio), Claro, Celsia, Celsia Internet, Seguros Mundial, Comfandi.
+Revisión del 13/12: no llegó ninguna factura de la finca. Movimientos propios (no son gasto): Banco Agrario *6101 → Nequi 3137527038 (09/12), Bancolombia ↔ Nequi propios (09 y 12/12). Envíos Nequi a terceros (no a Andrés): Sergio Arenas 10.200 (08/12). Pago QR de 8.200 (10/12) y compra de 40.100 en Servicentro El Gordi con la tarjeta débito (09/12): sin factura; Servicentro pendiente de preguntar si fue gasolina de la finca. Fedegan: acta de predio no vacunado #4859409 (0 animales, 10/12), solo aviso.
 Revisión del 08/12: Claro E6135765811 (personal); Netflix y Addi (personales, sin factura de la finca); sin otras facturas.
 Revisión del 06/12: ninguna factura personal; compras a cuotas por Addi (Pcmobile Colombia y Tykhe Joyas, personales); pago rechazado de Celsia Internet; envío Nequi a Yony Cardona 12.000 (06/12), no es a Andrés.
 Revisión del 29/11: no llegaron facturas nuevas (ni de la finca ni personales). Envíos Nequi Bre-B de la semana: Yony Cardona 15.300 (22/11) y 5.500 (23/11), Luis Sierra 8.800 (29/11); ninguno a Andrés, no se registran.
