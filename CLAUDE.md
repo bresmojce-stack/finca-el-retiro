@@ -69,6 +69,10 @@ Se habla siempre en español, claro y sin tecnicismos.
 - Toda la plata que ha salido de la finca (sin el préstamo), por mes y por cuenta, con lo que tiene y no tiene soporte; las facturas van como anexos.
 - Cuentas especiales: `Gastos Lauro` (plata que ha salido para Lauro), `Pago crédito` (cuotas del préstamo; van en la finca, no en lo invertido del invernadero), `Por verificar`.
 
+## Informe de producción de un lote (PDF tamaño carta)
+- Generar: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node informes/generar_informe_produccion.mjs [lote] [palabra de las ventas]` (por defecto `tronus tomate`; para la cebolla: `sirius cebolla`).
+- Lleva cosechas (kilos por fecha), ventas (ingresos), costos del lote y resultado. Los ingresos no dicen cuántos kilos cubren, así que el precio por kilo es un promedio.
+
 ## Pendientes conocidos
 - Factura de la motobomba de Homecenter ($2.188.400, 24/05, pagada con tarjeta Falabella): hay que pedirla en Homecenter Palmira Unicentro.
 - Extractos de Nequi de septiembre y octubre para revisar transferencias a Andrés.
