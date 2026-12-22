@@ -21,7 +21,7 @@ import { portada, cssPortada } from './portada.mjs';
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const hoy = new Date().toISOString().slice(0, 10);
 const SOLO_COMPRAS = process.argv.includes('--compras'), ARGS = process.argv.slice(2).filter(a => a !== '--compras');
-const NO_SON_COMPRAS = ['jornales', 'Por verificar', 'Pago crédito', 'Gastos Lauro'];
+const NO_SON_COMPRAS = ['jornales', 'Por verificar', 'Pago crédito', 'Pagos de créditos', 'Gastos Lauro'];
 const SALIDA = path.resolve(ARGS[0] || path.join(AQUI, 'salida', `Informe_${SOLO_COMPRAS ? 'compras' : 'gastos'}_finca_${hoy}.pdf`));
 const DESDE = ARGS[1] || '2026-01-01';
 const TITULO = SOLO_COMPRAS ? 'Compras de la finca y los cultivos' : 'Gastos de la finca y los cultivos';
@@ -37,7 +37,7 @@ const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', '
 const fecha = d => { const [a, m, dd] = String(d).slice(0, 10).split('-'); return `${+dd} ${MESES[+m - 1].slice(0, 3)} ${a}`; };
 const fechaLarga = d => { const [a, m, dd] = String(d).slice(0, 10).split('-'); return `${+dd} de ${MESES[+m - 1]} de ${a}`; };
 const nombreMes = k => { const [a, m] = k.split('-'); return `${MESES[+m - 1][0].toUpperCase()}${MESES[+m - 1].slice(1)} ${a}`; };
-const CUENTAS = { 'Nutrición': 'Abonos (Nutrición)', jornales: 'Mano de obra / Jornales', EPP: 'Protección (EPP)', 'Pago crédito': 'Pago del crédito', servicios: 'Servicios', otro: 'Otro' };
+const CUENTAS = { 'Nutrición': 'Abonos (Nutrición)', jornales: 'Mano de obra / Jornales', EPP: 'Protección (EPP)', 'Pago crédito': 'Pago del crédito', 'Pagos de créditos': 'Pagos de créditos (tarjetas)', servicios: 'Servicios', otro: 'Otro' };
 const cuenta = c => CUENTAS[c] || c || 'Sin categoría';
 async function api(tabla, filtro) {
   const r = await fetch(`${SUPA}/rest/v1/${tabla}?${filtro}`, { headers: { apikey: KEY } });

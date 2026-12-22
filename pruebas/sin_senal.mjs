@@ -98,6 +98,12 @@ igual('texto "terminamos la cosecha"', await p.evaluate(() => [RX_FIN_COSECHA.te
 await p.evaluate(async () => { M.confirm = async () => true; await flowReabrirLote('l1'); });
 igual('reabrir lote', await p.evaluate(() => [S.cache.lotes[0].estado, S.cache.lotes[0].fecha_fin, S.cache.lotes[0].fin_motivo, /Tomate 1/.test(buildProactivePanel())]), ['producción', null, null, true]);
 
+// 9. «Pagos de créditos»: sección propia; no cuenta como compra ni como cuota del préstamo
+await p.evaluate(async () => { M.form = async () => ({ concepto:'tarjeta de crédito de Diana Yela', valor:'1.000.000', fecha:'2026-12-19', enviado:'Andrés Escobar' }); await nuevoPagoCredito(); });
+igual('pago de crédito anotado', await p.evaluate(() => { const c = S.cache.compras.find(x => x.categoria === 'Pagos de créditos'); return c ? [c.concepto, Number(c.valor_total)] : null; }), ['Pago de tarjeta de crédito de Diana Yela · enviado a Andrés Escobar', 1000000]);
+igual('la sección lo muestra', await p.evaluate(() => /Diana Yela/.test(tarjetaCreditos()) && /Pagos de créditos/.test(tarjetaCreditos())), true);
+igual('no es compra ni cuota', await p.evaluate(() => { const m = movimientosFinca(); const v = f => filtrarFinca(m, f).some(x => /Diana Yela/.test(x.concepto)); return [v('todo'), v('compras'), v('Pago crédito'), v('Pagos de créditos')]; }), [true, false, false, true]);
+
 igual('sin errores en la página', errores, []);
 await b.close();
 console.log(process.exitCode ? 'HAY FALLAS' : 'TODO BIEN');

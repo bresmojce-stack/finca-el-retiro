@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#3B6D11">
-<title>Finca El Retiro v13.5</title>
+<title>Finca El Retiro v13.6</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -4342,6 +4342,38 @@ window.nuevoGastoLauro = async function(){
   toast(resp.msg); render();
 };
 
+/* Cuenta «Pagos de créditos»: pagos de tarjetas de crédito y créditos (no son las cuotas del préstamo del invernadero, que van en «Pago crédito») */
+const CUENTA_CREDITOS = 'Pagos de créditos';
+function tarjetaCreditos(){
+  const gs = comprasFinca().filter(c => c.categoria === CUENTA_CREDITOS).sort((a,b) => tsOrden(b.fecha_compra) - tsOrden(a.fecha_compra));
+  const total = gs.reduce((a,c) => a + (parseFloat(c.valor_total) || 0), 0);
+  const sops = id => (S.cache.soportes || []).filter(s => s.compra_id === id);
+  const fila = c => `<div class="mini-list-item">
+      <div class="mini-list-body"><div class="mini-list-title">${esc(c.concepto)}</div>
+        <div class="mini-list-meta"><span><i class="ti ti-calendar"></i> ${fmtDate(c.fecha_compra)}</span>${sops(c.id).map(s => `<span style="cursor:pointer" onclick="verSoporte('${s.id}')"><i class="ti ti-paperclip"></i> soporte</span>`).join('')}</div></div>
+      <div style="font-weight:700;color:var(--rd);font-feature-settings:'tnum';flex-shrink:0">${fmtMoney(c.valor_total)}</div>
+      <div class="row gap6" style="flex-shrink:0;margin-left:4px">
+        <button class="btn btn-sm btn-ghost" onclick="flowEditGasto('${c.id}','${escA(c.concepto||'')}',${c.valor_total},'${escA(c.categoria)}')" style="padding:4px;border:none" title="Editar"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm btn-ghost" onclick="flowDeleteGasto('${c.id}','${escA(c.concepto||'')}')" style="color:var(--rd);padding:4px;border:none" title="Borrar"><i class="ti ti-trash"></i></button>
+      </div></div>`;
+  return plegable('dinero-creditos', `<i class="ti ti-credit-card"></i> ${CUENTA_CREDITOS}`, `
+    <div class="text-tiny" style="margin-bottom:6px">Pagos de tarjetas de crédito y de créditos que salen de la plata de la finca. Suman en los gastos de la finca.</div>
+    ${gs.length ? `<div class="card">${gs.map(fila).join('')}</div>` : `<div class="text-tiny" style="padding:6px 0">Todavía no hay pagos anotados.</div>`}
+    <button class="btn btn-primary btn-block mt12" onclick="nuevoPagoCredito()"><i class="ti ti-plus"></i> Anotar pago de crédito</button>`,
+    { resumen: fmtMoney(total) });
+}
+window.nuevoPagoCredito = async function(){
+  const r = await M.form({ title: 'Pago de tarjeta o crédito', okText: 'Guardar', fields: [
+    { name:'concepto', label:'¿Qué se pagó?', type:'text', placeholder:'Ej: tarjeta de crédito de Diana Yela', required:true },
+    { name:'valor', label:'Valor', type:'money', required:true },
+    { name:'fecha', label:'Fecha del pago', type:'date', initial: hoyISO() },
+    { name:'enviado', label:'¿A quién se le envió la plata? (opcional)', type:'text', placeholder:'Ej: Andrés Escobar' } ] });
+  if (!r) return;
+  const concepto = `Pago de ${r.concepto.trim().replace(/^pago de /i, '')}${r.enviado && r.enviado.trim() ? ' · enviado a ' + r.enviado.trim() : ''}`;
+  const resp = await HANDLERS.add_gasto({ concepto, categoria: CUENTA_CREDITOS, valor_total: numPlata(r.valor), fecha: r.fecha || null, proveedor: (r.enviado || '').trim() || null });
+  toast(resp.msg); render();
+};
+
 /* Cuánta plata ha salido de la finca, por cuenta, y cuánto de eso tiene soporte */
 function tarjetaCuentas(){
   /* Una fila cuenta con soporte si ella o cualquier fila de su misma factura lo tiene */
@@ -4385,10 +4417,10 @@ function movimientosFinca(){
   movs.forEach(m => { m.soportes = unicos(m.soportes); if (m.filas.length > 1) m.concepto = `Factura ${m.factura}`; });
   return movs.sort((a,b) => tsOrden(b.fecha) - tsOrden(a.fecha));
 }
-const FILTROS_FINCA = [['todo','Todo'],['compras','Compras'],['jornales','Jornales'],['Gastos Lauro','Lauro'],['Por verificar','Por verificar'],['Pago crédito','Cuotas'],['sinsop','Sin soporte']];
+const FILTROS_FINCA = [['todo','Todo'],['compras','Compras'],['jornales','Jornales'],['Gastos Lauro','Lauro'],['Por verificar','Por verificar'],['Pago crédito','Cuotas'],['Pagos de créditos','Pagos de créditos'],['sinsop','Sin soporte']];
 /* Filtra por fila: si una factura mezcla cuentas, solo quedan (y suman) las filas de la cuenta elegida */
 function filtrarFinca(movs, f){
-  const especiales = ['Gastos Lauro','Por verificar','Pago crédito','jornales'];
+  const especiales = ['Gastos Lauro','Por verificar','Pago crédito','Pagos de créditos','jornales'];
   if (f === 'sinsop') return movs.filter(m => !m.soportes.length);
   if (!f || f === 'todo') return movs;
   const prueba = f === 'compras' ? (x => !especiales.includes(x.cat)) : f === 'jornales' ? (x => x.cat === 'jornales') : (x => x.cat === f);
@@ -4803,6 +4835,7 @@ function renderDinero(){
     ${tarjetaGastosFinca()}
     ${tarjetaPrestamo()}
     ${tarjetaLauro()}
+    ${tarjetaCreditos()}
     ${tarjetaCuentas()}
     ${loteCostHtml}
     <div class="row gap8 mt12"><button class="btn btn-red flex1" id="btn-add-gasto"><i class="ti ti-minus"></i> Gasto</button><button class="btn btn-yellow flex1" onclick="flowNuevoJornal()"><i class="ti ti-user"></i> Jornal</button><button class="btn btn-primary flex1" id="btn-add-ingreso"><i class="ti ti-plus"></i> Ingreso</button></div>
@@ -5448,6 +5481,7 @@ const CATS_GASTO = [
   { value:'Gastos Lauro', label:'Gastos Lauro' },
   { value:'Por verificar', label:'Por verificar' },
   { value:'Pago crédito', label:'Pago del crédito' },
+  { value:'Pagos de créditos', label:'Pagos de créditos (tarjetas)' },
   { value:'otro', label:'Otro' }
 ];
 
