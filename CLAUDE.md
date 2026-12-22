@@ -7,7 +7,7 @@ Se habla siempre en español, claro y sin tecnicismos.
 
 ## Proyecto
 - `index.html`: toda la app (JS sin frameworks). `sw.js`: modo sin conexión.
-- En cada cambio de la app subir `CACHE_VERSION` en `sw.js` y la versión del `<title>` de `index.html` (hoy v13.5).
+- En cada cambio de la app subir `CACHE_VERSION` en `sw.js` y la versión del `<title>` de `index.html` (hoy v13.6).
 - Publicar: trabajar en la rama asignada, push, crear PR y hacer merge a `main` con el MCP de GitHub. Netlify publica `main` en https://finca-el-retiro.netlify.app
 - `informes/`: informe del préstamo en PDF (ver abajo). `informes/salida/` no se sube (está en `.gitignore`).
 
@@ -68,6 +68,7 @@ Se habla siempre en español, claro y sin tecnicismos.
 - Con `--compras`: solo lo comprado para la finca (sin jornales, Por verificar, cuotas ni Lauro), con sus facturas.
 - Toda la plata que ha salido de la finca (sin el préstamo), por mes y por cuenta, con lo que tiene y no tiene soporte; las facturas van como anexos.
 - Cuentas especiales: `Gastos Lauro` (plata que ha salido para Lauro), `Pago crédito` (cuotas del préstamo; van en la finca, no en lo invertido del invernadero), `Por verificar`.
+- `Pagos de créditos` (desde v13.6, sección propia en la pestaña Dinero): pagos de tarjetas y créditos que salen de la plata de la finca, por ejemplo la tarjeta de crédito de Diana Yela (decisión de Brian, 22/12/2026: el $1.000.000 enviado a Andrés el 19/12 va aquí, no en «Por verificar»). Es distinta de `Pago crédito` (cuotas del préstamo del Banco Agrario, que lee el informe del préstamo). No cuenta como «compra» en el informe `--compras`.
 
 ## Informe de producción de un lote (PDF tamaño carta)
 - Generar: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node informes/generar_informe_produccion.mjs [lote] [palabra de las ventas]` (por defecto `tronus tomate`; para la cebolla: `sirius cebolla`).
