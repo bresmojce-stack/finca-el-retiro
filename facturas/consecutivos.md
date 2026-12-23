@@ -1,7 +1,7 @@
 # Memoria de facturas (consecutivos)
 
 Lista de todas las facturas electrónicas que han llegado al correo (bresmojce@gmail.com) desde abril de 2026, y si están en la app.
-**Última revisión del correo: 22/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
+**Última revisión del correo: 23/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
 
 Cómo revisar: en Gmail buscar `after:AAAA/MM/DD (filename:zip OR subject:factura OR subject:FE)`. El asunto trae `NIT;EMPRESA;NÚMERO;01;...`.
 Por cada factura: ver si el número ya está en `compras.numero_factura`, y que la suma de sus filas sea igual al total de la factura.
@@ -35,8 +35,9 @@ Estados: **OK** = en la app y el total cuadra · **Personal** = no es de la finc
 | FEO8695 | 06/11 | 282.000 | OK (cargada 06/11) |
 | FEO8720 | 07/11 | 32.000 | OK (cargada 08/11: hilo Kent 750 m y 3.000 m) |
 | FEO9255 | 14/12 | 16.000 | OK (cargada 21/12: hilo Kent 750 m, a bodega) |
+| FEO9381 | 23/12 | 94.000 | OK (cargada 23/12: Predostar 300 g, Exalt 100 cc, hilo Kent 750 m, a bodega) |
 
-**Último consecutivo: FEO9255**
+**Último consecutivo: FEO9381**
 
 ## Grupo Cenagro S.A.S. (NIT 901029016) — prefijos 3RZ / 2RZ
 | Factura | Fecha | Total | Estado |
@@ -120,6 +121,7 @@ Regla de Brian (08/11/2026): si una compra anotada a mano tiene el mismo precio 
 ## Personales (no van en la app)
 Regla de Brian (22/11/2026): las facturas personales no van a la app, salvo que sean de algo comprado para la finca. Si un producto de una factura personal parece de la finca, preguntarle antes de cargarlo.
 Éxito, Alkosto/Ktronix (Colombiana de Comercio), Claro, Celsia, Celsia Internet, Seguros Mundial, Comfandi.
+Revisión del 23/12: llegó FEO9381 de Agroinsumos Pradera (cargada). Lulo Bank: extracto de la tarjeta de crédito (personal); Gases de Occidente, Comfandi y mensajes del SENA: sin factura de la finca.
 Revisión del 22/12: llegó 3RZ52221 de Cenagro (cargada; creado el «Lote A» de tomate Tronus en planificación). Mundo Boletos (compra de boletas de otra persona) y encuesta de Comfandi: personales, sin factura de la finca.
 Revisión del 20/12: llegó FEO9255 (Agroinsumos Pradera, cargada). Personales: Alkosto/Ktronix Z2864018310 (audífonos, 99.900), Celsia CCTT21007880 y Celsia Internet CIFE3433840. Transferencia a Andrés: Bancolombia → Nequi 318 540 5823 por 1.000.000 el 19/12; el 22/12 Brian dijo que es el pago de la tarjeta de crédito de Diana Yela y pasó a la cuenta «Pagos de créditos» (no hubo otras a Andrés desde agosto). DIAN: actualización del RUT y petición 2026DP000458052 (personal, sin factura).
 Revisión del 13/12: no llegó ninguna factura de la finca. Movimientos propios (no son gasto): Banco Agrario *6101 → Nequi 3137527038 (09/12), Bancolombia ↔ Nequi propios (09 y 12/12). Envíos Nequi a terceros (no a Andrés): Sergio Arenas 10.200 (08/12). Pago QR de 8.200 (10/12) y compra de 40.100 en Servicentro El Gordi con la tarjeta débito (09/12): sin factura; Servicentro pendiente de preguntar si fue gasolina de la finca. Fedegan: acta de predio no vacunado #4859409 (0 animales, 10/12), solo aviso.
