@@ -7,7 +7,7 @@ Se habla siempre en español, claro y sin tecnicismos.
 
 ## Proyecto
 - `index.html`: toda la app (JS sin frameworks). `sw.js`: modo sin conexión.
-- En cada cambio de la app subir `CACHE_VERSION` en `sw.js` y la versión del `<title>` de `index.html` (hoy v13.6).
+- En cada cambio de la app subir `CACHE_VERSION` en `sw.js` y la versión del `<title>` de `index.html` (hoy v13.7).
 - Publicar: trabajar en la rama asignada, push, crear PR y hacer merge a `main` con el MCP de GitHub. Netlify publica `main` en https://finca-el-retiro.netlify.app
 - `informes/`: informe del préstamo en PDF (ver abajo). `informes/salida/` no se sube (está en `.gitignore`).
 
@@ -25,7 +25,8 @@ Se habla siempre en español, claro y sin tecnicismos.
 
 ## Base de datos (Supabase)
 - Proyecto `sueramxzbibijuaamzbi`, URL `https://sueramxzbibijuaamzbi.supabase.co`, llave publicable `sb_publishable_z94UVtLm_UN4rJUuGMGS4w_FwTc79Fc`.
-- Tablas principales: `compras` (gastos; `items` jsonb `[{c,u,d,v,r}]`, `numero_factura`, `proyecto_id`, `origen` manual|consumo, `categoria`), `inventario` (bodega), `jornales`, `proyectos`, `soportes`, `cosechas`.
+- Tablas principales: `compras` (gastos; `items` jsonb `[{c,u,d,v,r}]`, `numero_factura`, `proyecto_id`, `origen` manual|consumo, `categoria`), `inventario` (bodega), `jornales`, `proyectos`, `soportes`, `cosechas`, `tramites`.
+- `tramites` (desde v13.7, pestaña «Trámites»): trámites y documentos de la finca (`tipo` tramite|documento, `estado` por_hacer|en_curso|hecho, `siguiente`, `enlace`). **La app no pide contraseña, la base se lee con la llave publicable y este repositorio es público: nunca guardar ahí cédula, RUT, claves ni datos personales; solo enlaces a Gmail o Drive.**
 - Soportes: subir el archivo al bucket público `soportes` (POST `/storage/v1/object/soportes/<carpeta>/<ts>-<nombre>`) y crear la fila en `soportes` (url, ruta, nombre, tipo, descripcion, compra_id/jornal_id, proyecto_id si es del préstamo).
 - El MCP `execute_sql` suele colgarse en borrados: usar la API REST (`DELETE /rest/v1/<tabla>?id=in.(...)`). Antes de borrar, guardar respaldo JSON de las filas.
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#3B6D11">
-<title>Finca El Retiro v13.6</title>
+<title>Finca El Retiro v13.7</title>
 
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
@@ -858,7 +858,7 @@ const S = {
   screen:'login', user:null, tab:'agente',
   users:[], messages:[], loading:false,
   pendImg:null, listening:false, voiceCountdown:false,
-  cache:{users:[], lotes:[], inventory:[], compras:[], ingresos:[], memoria:[], tasks:[], activities:[], coordenadas:[], ciclos:[], plagas:[], fotos:[], cosechas:[], jornales:[], proyectos:[], soportes:[]},
+  cache:{users:[], lotes:[], inventory:[], compras:[], ingresos:[], memoria:[], tasks:[], activities:[], coordenadas:[], ciclos:[], plagas:[], fotos:[], cosechas:[], jornales:[], proyectos:[], soportes:[], tramites:[]},
   isOnline:navigator.onLine, activeLote:null,
   activeBodegaCat: null, activeBodegaSub: null
 };
@@ -912,7 +912,7 @@ window.addEventListener('offline', ()=>{ S.isOnline=false; render(); });
    - Otros teléfonos se enteran al instante (Supabase Realtime) o, si eso falla, cada minuto.
    ═══════════════════════════════════════════════════════════════ */
 const TABLA_CACHE = { lotes:'lotes', inventario:'inventory', compras:'compras', ingresos:'ingresos', memoria_agente:'memoria', tareas:'tasks', bitacora:'activities',
-  coordenadas_lote:'coordenadas', ciclos_cultivo:'ciclos', plagas:'plagas', fotos:'fotos', cosechas:'cosechas', jornales:'jornales', proyectos:'proyectos', soportes:'soportes' };
+  coordenadas_lote:'coordenadas', ciclos_cultivo:'ciclos', plagas:'plagas', fotos:'fotos', cosechas:'cosechas', jornales:'jornales', proyectos:'proyectos', soportes:'soportes', tramites:'tramites' };
 const OUTBOX_KEY = 'finca_outbox_v2';
 const IDB = {
   _db: null,
@@ -1513,7 +1513,8 @@ async function refreshAll(){
     cosechas:    () => traerTodo(() => sb.from('cosechas').select('*, lote:lotes(codigo,cultivo)').order('fecha_recoleccion', { ascending:false }).order('id')),
     jornales:    () => traerTodo(() => sb.from('jornales').select('*, lote:lotes(codigo)').order('fecha', { ascending:false }).order('id')),
     proyectos:   () => sb.from('proyectos').select('*').order('creado_en'),
-    soportes:    () => traerTodo(() => sb.from('soportes').select('*').order('creado_en').order('id'))
+    soportes:    () => traerTodo(() => sb.from('soportes').select('*').order('creado_en').order('id')),
+    tramites:    () => sb.from('tramites').select('*').order('creado_en').order('id')
   };
   const claves = Object.keys(Q);
   const res = await Promise.all(claves.map(k => Promise.resolve().then(Q[k]).catch(e => ({ data:null, error:e }))));
@@ -3682,7 +3683,8 @@ function renderNav(){
     { id:'bodega',    ic:'ti-building-warehouse', lbl:'Bodega'  },
     { id:'dinero',    ic:'ti-coin',             lbl:'Dinero'    },
     { id:'bitacora',  ic:'ti-notebook',         lbl:'Bitácora'  },
-    { id:'mapas',     ic:'ti-map-2',            lbl:'Mapas'     }
+    { id:'mapas',     ic:'ti-map-2',            lbl:'Mapas'     },
+    { id:'tramites',  ic:'ti-files',            lbl:'Trámites'  }
   ];
   const pendCount = Alerts.pendingTasksCount();
   return `<div class="nav">${tabs.map(t => {
@@ -3869,6 +3871,63 @@ function renderTareas(){
     ${plegable('tareas-completadas', `<i class="ti ti-check"></i> Completadas recientes`, `<div class="task-group-card">${doneList}</div>`, { resumen: String(Math.min(10, completadas.length)) })}
   </div>`;
 }
+
+/* ── DOCUMENTOS Y TRÁMITES ──
+   La app abre sin contraseña y la base se lee con la llave publicable: aquí no van cédula, RUT ni datos
+   personales, solo el estado del trámite y enlaces a lugares privados (Gmail, Drive). */
+const EST_TRAMITE = {
+  en_curso:  { label:'En curso',  grupo:'En curso',  color:'bg-yellow', doc:'En trámite' },
+  por_hacer: { label:'Por hacer', grupo:'Por hacer', color:'bg-red',    doc:'Falta' },
+  hecho:     { label:'Hecho',     grupo:'Hechos',    color:'bg-green',  doc:'Listo' }
+};
+function renderTramites(){
+  const todos = S.cache.tramites || [], tram = todos.filter(t => t.tipo !== 'documento'), docs = todos.filter(t => t.tipo === 'documento');
+  const fila = t => {
+    const e = EST_TRAMITE[t.estado] || EST_TRAMITE.por_hacer, link = /^https?:\/\//i.test(t.enlace || '') ? t.enlace : '';
+    return `<div class="task-row"><div class="task-row-body">
+      <div class="task-row-title">${esc(t.titulo)}</div>
+      <div class="task-row-meta"><span class="badge ${e.color}">${t.tipo === 'documento' ? e.doc : e.label}</span>
+        ${t.entidad ? `<span><i class="ti ti-building"></i> ${esc(t.entidad)}</span>` : ''}${t.fecha ? `<span><i class="ti ti-calendar"></i> ${fmtFecha(t.fecha)}</span>` : ''}</div>
+      ${t.detalle ? `<div style="font-size:12.5px;color:var(--tx2);margin-top:6px;line-height:1.45">${esc(t.detalle)}</div>` : ''}
+      ${t.siguiente ? `<div style="font-size:12.5px;margin-top:6px;line-height:1.45"><b>Sigue:</b> ${esc(t.siguiente)}</div>` : ''}
+      ${link ? `<a class="btn btn-sm btn-soft" style="margin-top:8px;text-decoration:none" href="${esc(link)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir</a>` : ''}
+    </div>
+    <div class="row gap6" style="flex-shrink:0">
+      <button class="btn btn-sm btn-ghost" onclick="editarTramite('${t.id}')" style="padding:4px;border:none" title="Editar"><i class="ti ti-edit"></i></button>
+      <button class="btn btn-sm btn-ghost" onclick="borrarTramite('${t.id}')" style="color:var(--tx3);padding:4px;border:none" title="Borrar"><i class="ti ti-trash"></i></button>
+    </div></div>`;
+  };
+  const grupo = (id, titulo, items, abierta) => items.length ? plegable('tramites-' + id, titulo, `<div class="task-group-card">${items.map(fila).join('')}</div>`, { abierta, resumen: String(items.length) }) : '';
+  return `<div class="panel">
+    <div class="panel-h"><div class="panel-title">Documentos y trámites</div><button class="btn btn-sm btn-primary" onclick="editarTramite()"><i class="ti ti-plus"></i> Nuevo</button></div>
+    ${todos.length ? Object.entries(EST_TRAMITE).map(([k, e]) => grupo(k, e.grupo, tram.filter(t => t.estado === k), k !== 'hecho')).join('') + grupo('docs', '<i class="ti ti-files"></i> Documentos', docs, true)
+      : emptyState('ti-files', 'Sin trámites', 'Agrega el primero con «Nuevo».')}
+    <div class="text-tiny" style="padding:10px 4px">No escribas aquí cédulas, claves ni datos personales: cualquiera que abra la app los vería. Guarda esos archivos en tu correo o en Drive y pega solo el enlace.</div>
+  </div>`;
+}
+window.editarTramite = async function(id){
+  const t = id ? (S.cache.tramites || []).find(x => x.id === id) : {}; if (!t) return;
+  const r = await M.form({ title: id ? 'Editar' : 'Nuevo trámite o documento', fields:[
+    { name:'tipo', label:'Tipo', type:'select', options:[{ value:'tramite', label:'Trámite' }, { value:'documento', label:'Documento' }], initial: t.tipo || 'tramite' },
+    { name:'titulo', label:'Nombre', type:'text', required:true, initial: esc(t.titulo || '') },
+    { name:'entidad', label:'Entidad', type:'text', initial: esc(t.entidad || '') },
+    { name:'estado', label:'Estado', type:'select', options: Object.entries(EST_TRAMITE).map(([value, e]) => ({ value, label:e.label })), initial: t.estado || 'por_hacer' },
+    { name:'fecha', label:'Fecha', type:'date', initial: t.fecha || '' },
+    { name:'detalle', label:'Qué pasó', type:'textarea', initial: esc(t.detalle || '') },
+    { name:'siguiente', label:'Qué sigue', type:'textarea', initial: esc(t.siguiente || '') },
+    { name:'enlace', label:'Enlace (opcional)', type:'text', placeholder:'https://…', initial: esc(t.enlace || '') }
+  ]});
+  if (!r) return;
+  const fila = { tipo:r.tipo, titulo:r.titulo, estado:r.estado, entidad:r.entidad || null, fecha:r.fecha || null, detalle:r.detalle || null, siguiente:r.siguiente || null, enlace:r.enlace || null };
+  const { error } = id ? await db.from('tramites').update(fila).eq('id', id) : await db.from('tramites').insert(fila);
+  toast(error ? error.message : '✅ Guardado'); render();
+};
+window.borrarTramite = async function(id){
+  const t = (S.cache.tramites || []).find(x => x.id === id); if (!t) return;
+  if (!await M.confirm({ title:'Borrar', body:`¿Seguro que quieres borrar «${esc(t.titulo)}»?`, okText:'Sí, borrar', cancelText:'Cancelar', danger:true })) return;
+  const { error } = await db.from('tramites').delete().eq('id', id);
+  toast(error ? error.message : '🗑️ Borrado'); render();
+};
 
 function renderBitacora(){
   const bit = S.cache.activities;
@@ -6520,6 +6579,7 @@ function render(){
   if (S.tab === 'bitacora')  content = renderBitacora();
   if (S.tab === 'agente')    content = renderChatInterface(S.tab);
   if (S.tab === 'mapas')     content = renderMapasGlobal();
+  if (S.tab === 'tramites')  content = renderTramites();
   // Inyectar la barra del agente de la sección (arriba del panel)
   if (AGENTES[S.tab] && content.includes('<div class="panel">')){
     content = content.replace('<div class="panel">', '<div class="panel">' + barraAgente(S.tab), 1);
