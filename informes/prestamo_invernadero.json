@@ -27,7 +27,8 @@
     "_ayuda": "Gastos pagados con el préstamo para poner en marcha el primer cultivo del invernadero (no los insumos de la bodega de la finca, que son cuentas aparte).",
     "titulo": "Puesta en marcha del primer cultivo",
     "rubros": [
-      "Semilla y plántulas"
+      "Semilla y plántulas",
+      "Insumos del cultivo"
     ],
     "incluir_consumos_de_bodega": false
   },
