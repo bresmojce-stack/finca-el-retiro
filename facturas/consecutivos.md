@@ -122,6 +122,7 @@ Regla de Brian (08/11/2026): si una compra anotada a mano tiene el mismo precio 
 ## Personales (no van en la app)
 Regla de Brian (22/11/2026): las facturas personales no van a la app, salvo que sean de algo comprado para la finca. Si un producto de una factura personal parece de la finca, preguntarle antes de cargarlo.
 Éxito, Alkosto/Ktronix (Colombiana de Comercio), Claro, Celsia, Celsia Internet, Seguros Mundial, Comfandi.
+Revisión del 27/12 (noche): sin facturas nuevas de la finca. TuLicencias (Microsoft Office, pedido #322430): personal. Bancolombia: pagos a Addi ($218.000, $201.000 y $31.200) y envíos a cuentas propias; $170.000 a una cuenta *18577601484 (26/12) sin relación con Andrés. Ningún envío a Andrés.
 Revisión del 27/12: llegó FEO9418 (cargada al invernadero). FEO9381 llegó dos veces (23 y 25/12, mismo CUFE): se cargó una sola vez. Alkosto/Ktronix del 25/12: personales, sin revisar productos.
 Revisión del 23/12: llegó FEO9381 de Agroinsumos Pradera (cargada). Lulo Bank: extracto de la tarjeta de crédito (personal); Gases de Occidente, Comfandi y mensajes del SENA: sin factura de la finca.
 Revisión del 22/12: llegó 3RZ52221 de Cenagro (cargada; creado el «Lote A» de tomate Tronus en planificación). Mundo Boletos (compra de boletas de otra persona) y encuesta de Comfandi: personales, sin factura de la finca.
