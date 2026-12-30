@@ -1,7 +1,7 @@
 # Memoria de facturas (consecutivos)
 
 Lista de todas las facturas electrónicas que han llegado al correo (bresmojce@gmail.com) desde abril de 2026, y si están en la app.
-**Última revisión del correo: 27/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
+**Última revisión del correo: 30/12/2026.** En la próxima revisión, buscar solo lo que llegó después de esa fecha y agregarlo aquí.
 
 Cómo revisar: en Gmail buscar `after:AAAA/MM/DD (filename:zip OR subject:factura OR subject:FE)`. El asunto trae `NIT;EMPRESA;NÚMERO;01;...`.
 Por cada factura: ver si el número ya está en `compras.numero_factura`, y que la suma de sus filas sea igual al total de la factura.
@@ -122,6 +122,7 @@ Regla de Brian (08/11/2026): si una compra anotada a mano tiene el mismo precio 
 ## Personales (no van en la app)
 Regla de Brian (22/11/2026): las facturas personales no van a la app, salvo que sean de algo comprado para la finca. Si un producto de una factura personal parece de la finca, preguntarle antes de cargarlo.
 Éxito, Alkosto/Ktronix (Colombiana de Comercio), Claro, Celsia, Celsia Internet, Seguros Mundial, Comfandi.
+Revisión del 30/12: sin facturas nuevas de la finca. **Pendiente:** el 30/12 se enviaron $100.000 a Andrés (Nequi ref. M07799480) para cal, guantes y otros insumos; quedó en «Por verificar». Cuando llegue la factura de esa compra, cargarla y descontar o borrar ese gasto para no contarlo dos veces (si sobra plata, dejar solo la diferencia).
 Revisión del 27/12 (noche): sin facturas nuevas de la finca. TuLicencias (Microsoft Office, pedido #322430): personal. Bancolombia: pagos a Addi ($218.000, $201.000 y $31.200) y envíos a cuentas propias; $170.000 a una cuenta *18577601484 (26/12) sin relación con Andrés. Ningún envío a Andrés.
 Revisión del 27/12: llegó FEO9418 (cargada al invernadero). FEO9381 llegó dos veces (23 y 25/12, mismo CUFE): se cargó una sola vez. Alkosto/Ktronix del 25/12: personales, sin revisar productos.
 Revisión del 23/12: llegó FEO9381 de Agroinsumos Pradera (cargada). Lulo Bank: extracto de la tarjeta de crédito (personal); Gases de Occidente, Comfandi y mensajes del SENA: sin factura de la finca.
